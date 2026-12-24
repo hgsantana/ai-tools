@@ -18,9 +18,9 @@ argument-hint: "[tier | [model] [effort]] <task description>"
       | Tier | Model | Effort |
       |---|---|---|
       | `junior` | `gpt-6-luna` | `medium` |
-      | `mid-level` | `gpt-6.1-sol` | `medium` |
-      | `senior` | `gpt-6-astra` | `high` |
-      Models: `gpt-6.1-sol` (`sol`), `gpt-6-astra` (`astra`), `gpt-6.1-terra` (`terra`), `gpt-6-luna` (`luna`), or a full identifier; check an unknown one against `codex debug models` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`, `ultra` (not on `luna` models).
+      | `mid-level` | `gpt-6.1-terra` | `medium` |
+      | `senior` | `gpt-6.2-sol` | `high` |
+      Models: `gpt-6.3-astra` (`astra`), `gpt-6.2-sol` (`sol`), `gpt-6.1-terra` (`terra`), `gpt-6-luna` (`luna`), or a full identifier; check an unknown one against `codex debug models` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`, `ultra` (not on `luna` models), `persistent` (`gpt-6.3-astra` only).
     </step>
 
     <step id="2" name="guardrail">
@@ -29,7 +29,7 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
     <step id="3" name="dispatch">
       From the workspace root (`git rev-parse --show-toplevel`, else `.`), use the first level available, saving output to `${TMPDIR:-/tmp}/ai-tools/{TOPIC}.md`:
-      1. CLI: execute directly assuming it exists (no pre-checks). If command is not found (exit 127), search PATH, `~/.local/bin/codex`, or `which codex` and retry with the resolved path; advance to level 2 only if missing: `codex exec -m "{MODEL}" -c model_reasoning_effort="{EFFORT}" -C "." --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -o "${TMPDIR:-/tmp}/ai-tools/{TOPIC}.md" "{TASK_PROMPT}"`.
+      1. CLI: execute directly assuming it exists (no pre-checks). If command is not found (exit 127), search PATH, `~/.local/bin/codex`, or `which codex` and retry with the resolved path; advance to level 2 only if missing: `codex exec -m "{MODEL}" --effort "{EFFORT}" -C "." --skip-git-repo-check --dangerously-bypass-approvals-and-sandbox -o "${TMPDIR:-/tmp}/ai-tools/{TOPIC}.md" "{TASK_PROMPT}"`.
       2. Harness API: without the CLI, spawn a subagent via the harness native API, setting {MODEL} and {EFFORT}.
       3. Closest match: when that API cannot set them, pick the nearest model and effort it offers.
       Send bulk CLI inspection to `<template role="mechanical-discovery">`, substituting {COMMANDS} and {TOPIC}.

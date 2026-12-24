@@ -17,10 +17,10 @@ argument-hint: "[tier | [model] [effort]] <task description>"
       Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. A tier maps through this table; an explicit model or effort overrides it; nothing given selects `mid-level`.
       | Tier | Model | Effort |
       |---|---|---|
-      | `junior` | `gemini-3.8-flash` | `low` |
-      | `mid-level` | `gemini-4-argon` | `medium` |
-      | `senior` | `gemini-4-argon` | `high` |
-      Models: `gemini-4-argon` (`argon`), `gemini-3.8-flash` (`flash`), `claude-sonnet-5-5` (`sonnet`), `claude-opus-5-5` (`opus`), `gpt-oss-120b-medium` (`gpt-oss`; medium effort), or a full identifier; check an unknown one against `agy models` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`).
+      | `junior` | `gemini-helium` | `low` |
+      | `mid-level` | `gemini-helium` | `high` |
+      | `senior` | `gemini-4-neon` | `high` |
+      Models: `gemini-4-carbon` (`carbon`; low–high), `gemini-4-neon` (`neon`), `gemini-helium` (`helium`), `gemini-pro-orchestrator-neon` (`orchestrator-neon`; no `--effort`), `gemini-pro-orchestrator` (`orchestrator-carbon`; no `--effort`), `claude-sonnet-5-5` (`sonnet`; low–high), `claude-opus-5-5` (`opus`; low–high), or a full identifier; check an unknown one against `agy models` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh` (`gemini-4-neon` and `gemini-helium` only).
     </step>
 
     <step id="2" name="guardrail">
@@ -29,7 +29,7 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
     <step id="3" name="dispatch">
       From the workspace root (`git rev-parse --show-toplevel`, else `.`), use the first level available, saving output to `${TMPDIR:-/tmp}/ai-tools/{TOPIC}.md`:
-      1. CLI: execute directly assuming it exists (no pre-checks). If command is not found (exit 127), search PATH, `~/.local/bin/agy`, or `which agy` and retry with the resolved path; advance to level 2 only if missing: `agy --model "{MODEL}" --effort "{EFFORT}" --add-dir "." --dangerously-skip-permissions -p "{TASK_PROMPT}"`.
+      1. CLI: execute directly assuming it exists (no pre-checks). If command is not found (exit 127), search PATH, `~/.local/bin/agy`, or `which agy` and retry with the resolved path; advance to level 2 only if missing: `agy --model "{MODEL}" --effort "{EFFORT}" --add-dir "." --dangerously-skip-permissions -p "{TASK_PROMPT}"` (omit `--effort "{EFFORT}"` for models that do not accept `--effort`, such as `gemini-pro-orchestrator*`).
       2. Harness API: without the CLI, spawn a subagent via the harness native API, setting {MODEL} and {EFFORT}.
       3. Closest match: when that API cannot set them, pick the nearest model and effort it offers.
       Send bulk CLI inspection to `<template role="mechanical-discovery">`, substituting {COMMANDS} and {TOPIC}.
