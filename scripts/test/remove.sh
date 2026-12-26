@@ -550,7 +550,7 @@ case_remove_preserves_local_config() {
   ref="$root/model-tiers.ref"
 
   mkdir -p "$(dirname "$config")" || fatal "$T_CASE: cannot create config directory"
-  printf '# ai-tools model tiers\n\n| `agy` | `junior` | `gemini-helium` | `low` |\n' > "$config"
+  printf '# ai-tools model tiers\n\n| agy | junior | gemini-helium | low |\n' > "$config"
   cp "$config" "$ref" || fatal "$T_CASE: cannot snapshot local config"
 
   t_run "$root" "$home/.ai-tools/scripts/shell/install.sh" --harnesses claude-code
