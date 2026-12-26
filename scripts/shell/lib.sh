@@ -797,13 +797,18 @@ purge_clone() {
   fi
   if [ -f "$AI_TOOLS/USER-AGENTS.md" ]; then
     save_user_agents=1
-    tmp_ua=$(mktemp "${TMPDIR:-/tmp}/user-agents.XXXXXX")
-    cp -p "$AI_TOOLS/USER-AGENTS.md" "$tmp_ua"
+    tmp_ua=$(mktemp "${TMPDIR:-/tmp}/user-agents.XXXXXX") \
+      && cp -p "$AI_TOOLS/USER-AGENTS.md" "$tmp_ua" \
+      || { [ -n "$tmp_ua" ] && rm -f "$tmp_ua"; warn "cannot back up: $AI_TOOLS/USER-AGENTS.md"; return 1; }
   fi
   if rm -rf "$AI_TOOLS"; then
     if [ "$save_user_agents" = 1 ]; then
-      mkdir -p "$AI_TOOLS"
-      mv "$tmp_ua" "$AI_TOOLS/USER-AGENTS.md"
+      if mkdir -p "$AI_TOOLS" && mv "$tmp_ua" "$AI_TOOLS/USER-AGENTS.md"; then
+        :
+      else
+        warn "cannot restore: $AI_TOOLS/USER-AGENTS.md (backup kept at: $tmp_ua)"
+        return 1
+      fi
     fi
     ok "deleted: $AI_TOOLS"
   else

@@ -14,13 +14,13 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
   <session_workflow>
     <step id="1" name="resolve">
-      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. A tier maps through this table; an explicit model or effort overrides it; nothing given selects `mid-level`.
+      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. Precedence per field (model, effort): explicit request, then the matching row in the `<model_tiers>` block of `$HOME/.ai-tools/USER-AGENTS.md` (Windows: `%USERPROFILE%\.ai-tools\USER-AGENTS.md`, read from disk when present), then the table below; nothing given selects `mid-level`. If a `<model_tiers>` row is malformed, report it and fall back to the built-in row for that tier only. Re-check effort compatibility after resolving model and effort.
       | Tier | Model | Effort |
       |---|---|---|
-      | `junior` | `gpt-6-luna` | `high` |
-      | `mid-level` | `gemini-3.8-flash` | `medium` |
-      | `senior` | `grok-4.7` | `high` |
-      Models: a full identifier or `auto`; check an unknown one against `copilot --help` before rejecting. Efforts: `none`, `minimal` (`min`), `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`.
+      | `junior` | `gpt-6-luna` | `medium` |
+      | `mid-level` | `gemini-helium` | `high` |
+      | `senior` | `claude-opus-5.6` | `high` |
+      Models: `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra`, `gemini-helium`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `claude-haiku-5.5`, `claude-sonnet-5.6`, `claude-opus-5.6` (may require plan or enterprise enablement; Pro fallback: `claude-sonnet-5.6` or `gpt-6.2-sol`), `claude-fable-5.2`, `mai-code-2`, `mai-code-2-flash`, `kimi-k3.1-pro`, `auto`, or a full identifier; treat any catalog in `<model_tiers>` as additive hints without rejecting newer CLI-accepted identifiers. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max` (omit `--effort` if the CLI rejects configurable reasoning for that model, such as Gemini models).
     </step>
 
     <step id="2" name="guardrail">
@@ -29,7 +29,7 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
     <step id="3" name="dispatch">
       From the workspace root (`git rev-parse --show-toplevel`, else `.`), use the first level available, saving output to `${TMPDIR:-/tmp}/ai-tools/{TOPIC}.md`:
-      1. CLI: execute directly assuming it exists (no pre-checks). If command is not found (exit 127), search PATH, `~/.local/bin/copilot`, or `which copilot` and retry with the resolved path; advance to level 2 only if missing: `copilot -p "{TASK_PROMPT}" --model "{MODEL}" --effort "{EFFORT}" --yolo`.
+      1. CLI: execute directly assuming it exists (no pre-checks), with stdin closed (`</dev/null`): `copilot -p "{TASK_PROMPT}" --model "{MODEL}" --effort "{EFFORT}" --yolo </dev/null`. If command is not found (exit 127), search PATH, `~/.local/bin/copilot`, or `which copilot` and retry with the resolved path; treat installer shims (e.g. `/usr/bin/copilot` exiting 127 or printing `GitHub Copilot CLI was not found` or `Install GitHub Copilot CLI?`) as unavailable and advance to level 2 instead of looping or installing. If the CLI rejects `--effort` for `{MODEL}`, retry once without `--effort` and note the omission.
       2. Harness API: without the CLI, spawn a subagent via the harness native API, setting {MODEL} and {EFFORT}.
       3. Closest match: when that API cannot set them, pick the nearest model and effort it offers.
       Send bulk CLI inspection to `<template role="mechanical-discovery">`, substituting {COMMANDS} and {TOPIC}.

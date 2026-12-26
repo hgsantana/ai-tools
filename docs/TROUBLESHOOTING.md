@@ -65,6 +65,14 @@ This guide provides diagnostic solutions for common installation, update, and ru
 - **Cause**: Google Antigravity rejects or truncates instruction files exceeding 12,000 characters.
 - **Solution**: `AI-TOOLS-AGENTS.md` is strictly limited to 10,000 characters (rule 3). If you maintain personal instructions in `$HOME/.ai-tools/USER-AGENTS.md`, keep them concise to avoid exceeding harness limits.
 
+### GitHub Copilot CLI installer shim (`/usr/bin/copilot`)
+- **Cause**: VS Code installs a shim at `/usr/bin/copilot` that exits `127` (`GitHub Copilot CLI was not found`) when invoked non-interactively or prompts to install interactively when the standalone Copilot CLI is missing.
+- **Solution**: Install the standalone GitHub Copilot CLI to invoke `/copilot-ai-tools` via CLI, or rely on the Harness API fallback (level 2). `/models-ai-tools` and `/copilot-ai-tools` detect the shim non-interactively and avoid triggering the installer.
+
+### Stale local model tier overrides
+- **Cause**: A model saved in `<model_tiers>` inside `$HOME/.ai-tools/USER-AGENTS.md` was retired, renamed, or lacks the chosen effort level.
+- **Solution**: Re-run `/models-ai-tools` (or `/models-ai-tools <harness>`) to re-discover available models and update the table, or run `/models-ai-tools reset` (optionally with harness names) to revert to built-in defaults.
+
 ---
 
 ## Filesystem, Symlinks, and Permissions

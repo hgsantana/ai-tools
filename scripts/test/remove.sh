@@ -573,3 +573,48 @@ case_remove_purge_rejects_foreign_ai_tools() {
   t_cleanup "$root"
 }
 
+case_remove_preserves_user_agents_model_tiers() {
+  local root home agents_md ref
+  t_fixture
+  root="$T_ROOT"
+  home="$root/home"
+  agents_md="$home/.ai-tools/USER-AGENTS.md"
+  ref="$root/user-agents.ref"
+
+  cat > "$agents_md" <<'EOF'
+# User-owned agent instructions
+
+<user_custom_instructions>
+  <planning>
+    <rule id="custom">Keep this verbatim.</rule>
+  </planning>
+</user_custom_instructions>
+
+<model_tiers updated="2026-12-25">
+  Overrides apply per field.
+
+  | Harness | Tier | Model | Effort |
+  |---|---|---|---|
+  | `agy` | `junior` | `gemini-helium` | `low` |
+</model_tiers>
+EOF
+  cp "$agents_md" "$ref" || fatal "$T_CASE: cannot snapshot USER-AGENTS.md"
+
+  t_run "$root" "$home/.ai-tools/scripts/shell/install.sh" --harnesses claude-code
+  t_assert_exit 0
+  if cmp -s "$ref" "$agents_md"; then ok "$T_CASE: USER-AGENTS.md byte-identical after install.sh"
+  else warn "$T_CASE: USER-AGENTS.md changed after install.sh"; fi
+
+  t_run "$root" "$home/.ai-tools/scripts/shell/update.sh" --harnesses claude-code
+  t_assert_exit 0
+  if cmp -s "$ref" "$agents_md"; then ok "$T_CASE: USER-AGENTS.md byte-identical after update.sh"
+  else warn "$T_CASE: USER-AGENTS.md changed after update.sh"; fi
+
+  t_run "$root" "$home/.ai-tools/scripts/shell/remove.sh" --harnesses claude-code --force --purge --yes
+  t_assert_exit 0
+  if cmp -s "$ref" "$agents_md"; then ok "$T_CASE: USER-AGENTS.md byte-identical after remove.sh --force --purge --yes"
+  else warn "$T_CASE: USER-AGENTS.md changed after remove.sh --force --purge --yes"; fi
+
+  t_cleanup "$root"
+}
+

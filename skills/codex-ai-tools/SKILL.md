@@ -14,13 +14,13 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
   <session_workflow>
     <step id="1" name="resolve">
-      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. A tier maps through this table; an explicit model or effort overrides it; nothing given selects `mid-level`.
+      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. Precedence per field (model, effort): explicit request, then the matching row in the `<model_tiers>` block of `$HOME/.ai-tools/USER-AGENTS.md` (Windows: `%USERPROFILE%\.ai-tools\USER-AGENTS.md`, read from disk when present), then the table below; nothing given selects `mid-level`. If a `<model_tiers>` row is malformed, report it and fall back to the built-in row for that tier only. Keep built-in aliases authoritative (`astra` -> `gpt-6.3-astra`, `sol` -> `gpt-6.2-sol`, `terra` -> `gpt-6.1-terra`, `luna` -> `gpt-6-luna`) and re-check effort compatibility after resolving model and effort.
       | Tier | Model | Effort |
       |---|---|---|
       | `junior` | `gpt-6-luna` | `medium` |
       | `mid-level` | `gpt-6.1-terra` | `medium` |
       | `senior` | `gpt-6.2-sol` | `high` |
-      Models: `gpt-6.3-astra` (`astra`), `gpt-6.2-sol` (`sol`), `gpt-6.1-terra` (`terra`), `gpt-6-luna` (`luna`), or a full identifier; check an unknown one against `codex debug models` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`, `ultra` (not on `luna` models), `persistent` (`gpt-6.3-astra` only).
+      Models: `gpt-6.3-astra` (`astra`), `gpt-6.2-astra`, `gpt-6.2-sol` (`sol`), `gpt-6.1-terra` (`terra`), `gpt-6.1-sol`, `gpt-6-astra`, `gpt-6-sol`, `gpt-6-luna` (`luna`), `gpt-5.6-luna`, or a full identifier; treat any catalog in `<model_tiers>` as additive hints and check an unknown identifier against `codex debug models` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`, `ultra` (not on `luna` models), `persistent` (`gpt-6.3-astra` only).
     </step>
 
     <step id="2" name="guardrail">

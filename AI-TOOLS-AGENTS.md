@@ -44,7 +44,7 @@ A repository `AGENTS.md` or `README.md` overrides these rules there. If `$HOME/.
   <implementers>
     If not using ai-tools skills, ignore these rules.
     <rule id="implementer-types">Standard implementer types resolved dynamically by the executing harness at runtime:
-      - `harness-default`: Default subagent worker of current harness (Antigravity = `Flash`; Claude = `Sonnet`; Copilot = `Gemini 3.8 Flash (Copilot)`) - the default.
+      - `harness-default`: Default subagent worker of current harness (Antigravity = `Flash`; Claude = `Sonnet`; Copilot = `Gemini Helium (Copilot)`; unaffected by `<model_tiers>`) - the default.
       - `session-subagent`: Subagent spawned with clean, zeroed context inheriting current session model and effort.
       - `session`: The interactive session itself implements directly without spawning a subagent. Valid only in skills whose session implements, not those whose session only orchestrates.
       - `junior`: Junior tier of the specified harness (`agy-ai-tools`, `claude-ai-tools`, `codex-ai-tools`, `copilot-ai-tools`).

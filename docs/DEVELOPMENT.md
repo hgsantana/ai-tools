@@ -68,7 +68,7 @@ Each test case constructs a mock environment featuring:
 - **Conflict protection**: Proves that existing files and symlinks outside the repository are never overwritten without `--overwrite` (rule 13).
 - **Safe removal**: Ensures uninstallation removes only artifacts created by ai-tools, leaving user files untouched (rule 14).
 - **Idempotency**: Repeated script runs skip already configured items and exit cleanly (rule 15).
-- **User instruction immutability**: Confirms `$HOME/.ai-tools/USER-AGENTS.md` is never modified, deleted, or overwritten by any operation (rule 17).
+- **User instruction immutability**: Confirms installation, update, removal, and verification scripts never modify, delete, or overwrite `$HOME/.ai-tools/USER-AGENTS.md` (backing up and restoring it across `--purge`) (rule 17).
 - **Destructive flag safety**: Refuses destructive actions without explicit flags, and confirms `--dry-run` performs no mutations (rule 20).
 - **Exit codes**: Consistently asserts exit codes (`0` clean, `1` precondition failure, `2` warnings/skips) (rule 20).
 

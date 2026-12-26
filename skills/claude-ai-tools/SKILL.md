@@ -14,13 +14,13 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
   <session_workflow>
     <step id="1" name="resolve">
-      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. A tier maps through this table; an explicit model or effort overrides it; nothing given selects `mid-level`.
+      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. Precedence per field (model, effort): explicit request, then the matching row in the `<model_tiers>` block of `$HOME/.ai-tools/USER-AGENTS.md` (Windows: `%USERPROFILE%\.ai-tools\USER-AGENTS.md`, read from disk when present), then the table below; nothing given selects `mid-level`. If a `<model_tiers>` row is malformed, report it and fall back to the built-in row for that tier only. Keep built-in aliases authoritative and re-check effort compatibility after resolving model and effort.
       | Tier | Model | Effort |
       |---|---|---|
       | `junior` | `haiku` | `medium` |
       | `mid-level` | `sonnet` | `medium` |
       | `senior` | `opus` | `high` |
-      Models: `haiku`, `sonnet`, `opus`, `fable`, or a full identifier; check an unknown one against `claude --help` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`.
+      Models: `haiku`, `sonnet`, `opus`, `fable`, or a full identifier; treat any catalog in `<model_tiers>` as additive hints and check an unknown identifier against `claude --help` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`.
     </step>
 
     <step id="2" name="guardrail">

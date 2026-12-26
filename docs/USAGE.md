@@ -25,6 +25,7 @@ Skills provide session-directed workflows. Testing, interaction, and security pr
 | `/gc-ai-tools` | Inspect or manage Google Cloud projects, infrastructure, and costs with `gcloud` | `/gc-ai-tools show resources in project-x` |
 | `/stripe-ai-tools` | Inspect, integrate, and manage Stripe payments, Checkout Sessions, products, and webhooks | `/stripe-ai-tools integrate checkout session` |
 | `/agy-ai-tools`, `/claude-ai-tools`, `/codex-ai-tools`, `/copilot-ai-tools` | Dispatch an agent by tier (`junior`, `mid-level`, `senior`) or explicit model and effort | `/claude-ai-tools senior review the auth module` |
+| `/models-ai-tools` | Discover installed CLI models and efforts, interactively choose `junior`, `mid-level`, and `senior` tiers, and save overrides to `<model_tiers>` in `$HOME/.ai-tools/USER-AGENTS.md` | `/models-ai-tools` |
 | `/gh-ai-tools` | Inspect or manage GitHub accounts, repository administration, environments, Actions/builds, issues, and releases | `/gh-ai-tools show failing Actions runs` |
 | `/update-ai-tools` | Preview update with dry-run, confirm destructive changes, and update across all harnesses | `/update-ai-tools` |
 | `/remove-ai-tools` | Remove installed ai-tools artifacts from selected harnesses | `/remove-ai-tools claude-code and copilot` |
@@ -43,7 +44,7 @@ In `/audit-ai-tools`, the session settles the specialization depth (`general` fo
 
 ### Agent dispatch
 
-`/agy-ai-tools`, `/claude-ai-tools`, `/codex-ai-tools`, and `/copilot-ai-tools` each hold their harness's tier table. They dispatch through the CLI when installed, else through the harness subagent API with the tier's model and effort, else with the closest model and effort that API offers, and report which level and substitution applied. The same tier tables serve implementers requested in other skills, including a tier of another harness, dispatched through its CLI.
+`/agy-ai-tools`, `/claude-ai-tools`, `/codex-ai-tools`, and `/copilot-ai-tools` each carry their harness's built-in default tier table. Resolution precedence per field (model, effort) is: explicit request, then `<model_tiers>` in `$HOME/.ai-tools/USER-AGENTS.md`, then the built-in tier table. Built-in aliases remain authoritative, saved catalogs act as additive hints, and `harness-default` is unaffected by `<model_tiers>`. They dispatch through the CLI when installed, else through the harness subagent API with the tier's model and effort, else with the closest model and effort that API offers, and report which level and substitution applied. The same tier tables serve implementers requested in other skills, including a tier of another harness, dispatched through its CLI.
 
 ### Cloud and platform tools
 
@@ -52,6 +53,8 @@ In `/audit-ai-tools`, the session settles the specialization depth (`general` fo
 `/gh-ai-tools` is for GitHub-hosted state and administration: accounts, organizations, repository settings and access, environments, secrets and variables, Actions, builds, artifacts, issues, and releases. Repository code work—commits, branches, tags, cherry-picks, rebases, merges, fetches, pulls, pushes, code review, and pull-request creation, updates, review, or merge—runs directly in the session without this skill. Platform policy such as rulesets, required checks, and pull-request settings remains in scope for the skill.
 
 ### Maintenance
+
+`/models-ai-tools` probes locally installed harness CLIs read-only (`agy`, `claude`, `codex`, `copilot`), asks which model and effort to assign per tier (`junior`, `mid-level`, `senior`), previews the exact diff, and after explicit confirmation saves both selected tiers and compact additive catalogs inside `<model_tiers>` in `$HOME/.ai-tools/USER-AGENTS.md` (preserving all other content). Pass harness names to refresh a subset, or `reset` (optionally with harness names) to remove overrides and revert to built-in defaults.
 
 `/update-ai-tools` runs `"$HOME/.ai-tools/scripts/shell/update.sh"` across all supported harnesses with `--overwrite`, `--harnesses all`, and `--discard-local`. It runs `--dry-run` first without questions, presents what will be lost or overwritten, and asks for confirmation before executing. `/remove-ai-tools` runs `"$HOME/.ai-tools/scripts/shell/remove.sh"`: first settle harness scope, run with `--dry-run`, and present destructive flags separately. Both resolve the canonical clone first, do not run relative scripts from the caller's project, and leave `$HOME/.ai-tools/USER-AGENTS.md` untouched. An approved `--purge` writes dry-run, execution, and final reports under `$HOME/.ai-tools-remove-logs` so evidence survives deleting the clone.
 

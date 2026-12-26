@@ -197,7 +197,7 @@ check_skill_name_match() {
 check_skill_layout() {
   local f d name
   local gated="az-ai-tools gc-ai-tools gh-ai-tools agy-ai-tools claude-ai-tools codex-ai-tools copilot-ai-tools"
-  local maintainer="update-ai-tools remove-ai-tools"
+  local maintainer="update-ai-tools remove-ai-tools models-ai-tools"
 
   f="$AI_TOOLS/skills/SKILL-CONTRACT.md"
   if [ ! -e "$f" ]; then ok "skill contract absent: $f"; else warn "skill contract must not exist: $f"; fi
@@ -473,7 +473,7 @@ check_no_binaries() {
 # The vocabulary of structural tags (README, "Semantic XML grammar"). A tag
 # outside it, outside <input>, is a finding: register a new tag in the README
 # table and here in the same commit.
-XML_VOCAB="user_instructions system_overview unit_tests language_rules chat disk subagents user_interaction fallback security_guardrails engineering_rigor conventional_commits implementers skill overview session_workflow step dispatch_templates template job input instructions constraints constraint status_protocol states state return_protocol signal boundaries rule default"
+XML_VOCAB="user_instructions system_overview unit_tests language_rules chat disk subagents user_interaction fallback security_guardrails engineering_rigor conventional_commits implementers skill overview session_workflow step dispatch_templates template job input instructions constraints constraint status_protocol states state return_protocol signal boundaries rule default model_tiers"
 
 xml_files() {
   local f
