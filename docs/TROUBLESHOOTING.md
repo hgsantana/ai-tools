@@ -40,7 +40,7 @@ This guide provides diagnostic solutions for common installation, update, and ru
 ## Harness Detection and Integration
 
 ### Skills missing from menu after install or update
-- **Cause**: Supported harnesses (Claude Code, GitHub Copilot, Google Antigravity) cache skill catalogs at startup.
+- **Cause**: Supported harnesses (Claude Code, OpenAI Codex, GitHub Copilot, Google Antigravity) cache skill catalogs at startup.
 - **Solution**:
   1. Completely restart the CLI or host IDE.
   2. Run the verification script to confirm links:
@@ -60,6 +60,10 @@ This guide provides diagnostic solutions for common installation, update, and ru
   2. Restart VS Code or your editor.
   3. Open Copilot Chat Diagnostics to confirm the instructions file is loaded.
   4. Test with an explicit prompt or slash command.
+
+### Codex ignores installed instructions
+- **Cause**: Codex reads `$HOME/.codex/AGENTS.override.md` instead of `AGENTS.md` when it exists; scripts report it and never touch it.
+- **Solution**: Move its content to `$HOME/.ai-tools/USER-AGENTS.md`, then remove or rename the override yourself.
 
 ### Antigravity rule length limits
 - **Cause**: Google Antigravity rejects or truncates instruction files exceeding 12,000 characters.

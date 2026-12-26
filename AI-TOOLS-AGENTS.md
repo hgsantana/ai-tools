@@ -4,7 +4,7 @@ alwaysApply: true
 ---
 # User-wide agent instructions
 
-A repository `AGENTS.md` or `README.md` overrides these rules there. If `$HOME/.ai-tools/USER-AGENTS.md` exists, follow it; if missing, ignore it.
+A repository `AGENTS.md` or `README.md` overrides these rules there. Before your first answer or action in every session, read `$HOME/.ai-tools/USER-AGENTS.md` with a tool, unless its content is already in context: it holds the user's own rules, is not loaded automatically, and binds like this file. Skip it only when it does not exist.
 
 <user_instructions>
   <language_rules>
@@ -14,7 +14,7 @@ A repository `AGENTS.md` or `README.md` overrides these rules there. If `$HOME/.
   </language_rules>
 
   <user_interaction>
-    <default>Every question and option goes through the native tool, in the user's language: Claude Code AskUserQuestion, Copilot vscode_askQuestions, Antigravity ask_question. A subagent asks directly when it holds that tool; else relays via session.</default>
+    <default>Every question and option goes through the native tool, in the user's language: Claude Code AskUserQuestion, Codex request_user_input, Copilot vscode_askQuestions, Antigravity ask_question. A subagent asks directly when it holds that tool; else relays via session.</default>
     <fallback>Tool missing or refused: ask in one chat message, question then numbered options. Silence is not consent.</fallback>
   </user_interaction>
 
@@ -44,7 +44,7 @@ A repository `AGENTS.md` or `README.md` overrides these rules there. If `$HOME/.
   <implementers>
     If not using ai-tools skills, ignore these rules.
     <rule id="implementer-types">Standard implementer types resolved dynamically by the executing harness at runtime:
-      - `harness-default`: Default subagent worker of current harness (Antigravity = `Flash`; Claude = `Sonnet`; Copilot = `Gemini Helium (Copilot)`; unaffected by `<model_tiers>`) - the default.
+      - `harness-default`: Default subagent worker of current harness (Antigravity = `Flash`; Claude = `Sonnet`; Codex = its default subagent model; Copilot = `Gemini Helium (Copilot)`; unaffected by `<model_tiers>`) - the default.
       - `session-subagent`: Subagent spawned with clean, zeroed context inheriting current session model and effort.
       - `session`: The interactive session itself implements directly without spawning a subagent. Valid only in skills whose session implements, not those whose session only orchestrates.
       - `junior`: Junior tier of the specified harness (`agy-ai-tools`, `claude-ai-tools`, `codex-ai-tools`, `copilot-ai-tools`).

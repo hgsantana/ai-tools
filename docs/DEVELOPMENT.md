@@ -58,7 +58,7 @@ Development checks live under `scripts/` beside `scripts/shell/`, outside the in
 Tests run in an isolated temporary directory with a fake `$HOME` and a local `origin` git remote. No test commands ever access the network or touch the real `$HOME` directory.
 
 Each test case constructs a mock environment featuring:
-- Mock harness directories for Claude Code, GitHub Copilot, and Google Antigravity.
+- Mock harness directories for Claude Code, OpenAI Codex, GitHub Copilot, and Google Antigravity.
 - Local git repository fixtures simulating upstream updates, branch switches, detached HEAD states, and uncommitted edits.
 - Conflicting pre-existing files, alien symlinks, locally modified copies, and obsolete legacy links.
 

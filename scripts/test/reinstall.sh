@@ -161,6 +161,7 @@ case_reinstall_all_harnesses() {
   t_run "$root" "$home/.ai-tools/scripts/shell/update.sh" --harnesses all
   t_assert_exit 0
   t_assert_symlink "$home/.claude/skills/gc-ai-tools" "$home/.ai-tools"
+  t_assert_symlink "$home/.codex/skills/gc-ai-tools" "$home/.ai-tools"
   t_assert_symlink "$home/.copilot/skills/gc-ai-tools" "$home/.ai-tools"
   t_assert_symlink "$home/.gemini/config/skills/gc-ai-tools" "$home/.ai-tools"
 

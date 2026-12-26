@@ -1,10 +1,10 @@
 # ai-tools
 
-> **Version 0.0.95-ALPHA** — under active development. Suitable for testing; alpha versions provide neither guarantees nor backward compatibility (rule 4).
+> **Version 0.0.96-ALPHA** — under active development. Suitable for testing; alpha versions provide neither guarantees nor backward compatibility (rule 4).
 
 ## Overview
 
-A toolkit of **skills** and **user-wide instructions** for Claude Code, GitHub Copilot, and Google Antigravity.
+A toolkit of **skills** and **user-wide instructions** for Claude Code, OpenAI Codex, GitHub Copilot, and Google Antigravity.
 
 This repository is installed at `$HOME/.ai-tools` (`%USERPROFILE%\.ai-tools` on Windows). Installation links artifacts (falling back to copies when symlinks are unavailable) into each harness's user configuration.
 
@@ -102,7 +102,7 @@ Vocabulary. A new tag is registered here and in `scripts/lint.sh` (`XML_VOCAB`) 
 14. Never remove anything ai-tools did not create. Removal drops only legacy ai-tools links and copies that still match their source. `--force` also drops those same known regular-file or directory destinations when contents differ; it never unlinks a foreign symlink and never applies to `$HOME/.ai-tools/USER-AGENTS.md` or unrelated harness configuration.
 15. Every install/remove/update step is idempotent; on conflict, skip and report unless the user passed the process's explicit replacement or forced-removal flag.
 16. `$HOME/.ai-tools` is the only supported clone location — user-level, never inside a project. Installed instructions and skills reference it; any other path breaks them.
-17. `$HOME/.ai-tools/USER-AGENTS.md` (`%USERPROFILE%\.ai-tools\USER-AGENTS.md` on Windows) is user-owned: if present, follow it; if missing, ignore it. Installation, update, removal, and verification scripts (and `update-ai-tools`/`remove-ai-tools`) never create, edit, overwrite, truncate, symlink, or remove it (on `remove --purge`, any existing file is backed up before deleting the clone and restored). Only an explicit user-invoked `/models-ai-tools` session may create or update the `<model_tiers>` block after user confirmation, preserving all other content.
+17. `$HOME/.ai-tools/USER-AGENTS.md` (`%USERPROFILE%\.ai-tools\USER-AGENTS.md` on Windows) is user-owned: if present, read it before the first answer or action and follow it; if missing, ignore it. Installation, update, removal, and verification scripts (and `update-ai-tools`/`remove-ai-tools`) never create, edit, overwrite, truncate, symlink, or remove it (on `remove --purge`, any existing file is backed up before deleting the clone and restored). Only an explicit user-invoked `/models-ai-tools` session may create or update the `<model_tiers>` block after user confirmation, preserving all other content.
 
 ### Script contract
 
@@ -128,7 +128,7 @@ Processes: `install-bash` / `install-zsh` (first clone), `install`, `remove`, `u
 
 On top of rules 18–20:
 
-- **Scope** — `--harnesses <list>` accepts comma- or space-separated harness keys (`claude-code`, `copilot`, `antigravity`). Omit the flag to select detected harnesses (the script aborts with exit `1` when none is detected); pass `--harnesses all` to select all three supported harnesses, including those not detected yet. An AI running a mutating script asks for scope first and passes the explicit answer.
+- **Scope** — `--harnesses <list>` accepts comma- or space-separated harness keys (`claude-code`, `codex`, `copilot`, `antigravity`). Omit the flag to select detected harnesses (the script aborts with exit `1` when none is detected); pass `--harnesses all` to select all four supported harnesses, including those not detected yet. An AI running a mutating script asks for scope first and passes the explicit answer.
 - **Legacy Gemini sweep** — the stale-link sweep still examines the retired Gemini CLI root `$HOME/.gemini/skills` regardless of the selected harnesses; `--no-sweep` skips that too.
 - **Dry run** — `--dry-run` reports proposed harness actions without installing, removing, resetting, or purging, and supplies the findings and approval report for unattended runs. Update still runs `git fetch origin` (remote-tracking refs and `FETCH_HEAD` may change). Removal planning uses the current checkout; installation planning uses an archive of `origin/master`, so incoming skills are listed. The finish line notes that Git metadata may have been updated.
 - **Destructive flags** — `--overwrite` on install and update (replace conflicting artifact destinations and prune orphan `*-ai-tools` artifacts in the selected harnesses), `--discard-local` (reset discarding local work in the clone), `--instructions` (remove global instructions on removal), `--force` (remove known regular-file or directory destinations and orphan paths even when contents no longer match; never unlinks a symlink whose target is outside ai-tools), and `--purge` (delete the clone). Without the flag the script refuses or skips; it never guesses.
@@ -170,6 +170,7 @@ One row per harness: global instructions destination and skills root.
 | Harness | Global instructions destination | Skills root |
 |---|---|---|
 | Claude Code | `$HOME/.claude/CLAUDE.md` | `$HOME/.claude/skills/` |
+| OpenAI Codex | `$HOME/.codex/AGENTS.md` | `$HOME/.codex/skills/` |
 | GitHub Copilot | `$HOME/.copilot/instructions/ai-tools.instructions.md` | `$HOME/.copilot/skills/` |
 | Google Antigravity | `$HOME/.gemini/GEMINI.md` | `$HOME/.gemini/config/skills/` |
 
@@ -177,6 +178,8 @@ Notes:
 
 - **Antigravity lives under `$HOME/.gemini`**: instructions at `GEMINI.md`, skills at `config/skills/`. Do not install into `$HOME/.gemini/skills/` (retired Gemini CLI root). The stale-link sweep always unlinks leftover ai-tools links there, even when Gemini is not in `--harnesses`; `--no-sweep` skips it. The sweep does not touch `config/`.
 - **Antigravity limits rules files to 12,000 characters.** The repository's stricter self-imposed 10,000-character cap governs `AI-TOOLS-AGENTS.md` (rule 3); Antigravity truncates or rejects files above its own limit.
+- **Codex** reads `$HOME/.codex/AGENTS.override.md` instead of `AGENTS.md` when it exists. It is user-authored: scripts report it and never create, edit, or remove it.
+- **`USER-AGENTS.md` is read, not loaded.** No harness loads it automatically, so the `AI-TOOLS-AGENTS.md` preamble orders the agent to read it before its first answer or action. An `@` import is not used: only Claude Code expands one (checked on Claude Code 2.1.358, Codex 0.180.0, and Antigravity CLI 1.6.4).
 - **Copilot** user-level `*.instructions.md` files apply automatically only with YAML `applyTo`. The shared copy starts with `applyTo: "**"` (all files). File equality is not activation; confirm Chat diagnostics after install.
 - **Never install into `$HOME/.agents/`.** Several harnesses discover it; copying there as well as into each harness root would double-register every skill.
 
@@ -193,8 +196,8 @@ The bootstrap script is self-contained: it requires `git`, clones `https://githu
 Every `install.sh` step is idempotent and reports conflicts it skips:
 
 1. **Preconditions** — the clone at `$HOME/.ai-tools` exists and validates; `install.sh` clones it when missing, except under `--dry-run` (rule 16; move any existing clone there — no other location is recoverable by configuration).
-2. **Discovery and scope** — report each detected harness from its configuration directory, CLI, or known IDE extension, plus possible AI extensions outside scope. Omitted `--harnesses` selects those detected harnesses; `--harnesses all` selects all three and creates their skill roots as needed. Report `$HOME/.agents` while leaving it untouched.
-3. **Instructions** — link `AI-TOOLS-AGENTS.md` into each scoped harness's global instructions destination (`--no-instructions` skips), with fallback to copy if symlinks are unavailable. Antigravity uses `$HOME/.gemini/GEMINI.md`.
+2. **Discovery and scope** — report each detected harness from its configuration directory, CLI, or known IDE extension, plus possible AI extensions outside scope. Omitted `--harnesses` selects those detected harnesses; `--harnesses all` selects all four and creates their skill roots as needed. Report `$HOME/.agents` while leaving it untouched.
+3. **Instructions** — link `AI-TOOLS-AGENTS.md` into each scoped harness's global instructions destination (`--no-instructions` skips), with fallback to copy if symlinks are unavailable. Antigravity uses `$HOME/.gemini/GEMINI.md`; an existing `$HOME/.codex/AGENTS.override.md` is reported, never touched.
 4. **Skills** — link each `skills/*-ai-tools` directory into every scoped skills root (rules 5–6), falling back to copy if symlinks are unavailable. Harnesses list frontmatter; the host session reads the body only when it runs the skill. With `--overwrite`, orphan `*-ai-tools` skills no longer in the tree are pruned from the scoped roots.
 5. **Verify** — every installed instruction and skill is an ai-tools symlink or matching copy fallback; `AI-TOOLS-AGENTS.md` fits the repository's 10,000-character cap (rule 3); every shipped `skills/<name>/SKILL.md` exists. Skipped under `--dry-run`; re-run anytime with `verify`.
 

@@ -257,6 +257,24 @@ case_remove_instructions_gate() {
   t_cleanup "$root"
 }
 
+case_remove_codex_instructions() {
+  # Removal drops AGENTS.md and never the user-authored AGENTS.override.md.
+  local root
+  t_fixture
+  root="$T_ROOT"
+
+  printf 'my override\n' > "$root/home/.codex/AGENTS.override.md"
+  t_run "$root" "$root/home/.ai-tools/scripts/shell/install.sh" --harnesses codex
+  t_assert_exit 0
+  t_assert_symlink "$root/home/.codex/AGENTS.md" "$root/home/.ai-tools"
+  t_run "$root" "$root/home/.ai-tools/scripts/shell/remove.sh" --harnesses codex --instructions --force
+  t_assert_exit 0
+  t_assert_absent "$root/home/.codex/AGENTS.md"
+  t_assert_content "$root/home/.codex/AGENTS.override.md" "my override"
+
+  t_cleanup "$root"
+}
+
 case_remove_antigravity_instructions() {
   local root
   t_fixture
@@ -420,6 +438,7 @@ case_remove_all_harnesses() {
   t_run "$root" "$home/.ai-tools/scripts/shell/remove.sh" --harnesses all
   t_assert_exit 0
   t_assert_absent "$home/.claude/skills/gc-ai-tools"
+  t_assert_absent "$home/.codex/skills/gc-ai-tools"
   t_assert_absent "$home/.copilot/skills/gc-ai-tools"
   t_assert_absent "$home/.gemini/config/skills/gc-ai-tools"
 

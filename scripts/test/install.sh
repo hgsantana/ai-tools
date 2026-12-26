@@ -202,6 +202,27 @@ case_install_no_symlink_fallback() {
   t_cleanup "$root"
 }
 
+case_install_codex_instructions() {
+  # Codex uses AGENTS.md; an existing AGENTS.override.md is reported, never touched.
+  local root
+  t_fixture
+  root="$T_ROOT"
+
+  t_install "$root" --harnesses codex
+  t_assert_exit 0
+  t_assert_symlink "$root/home/.codex/AGENTS.md" "$root/home/.ai-tools"
+  t_assert_symlink "$root/home/.codex/skills/gc-ai-tools" "$root/home/.ai-tools"
+  t_assert_no_line "AGENTS.override.md"
+
+  printf 'my override\n' > "$root/home/.codex/AGENTS.override.md"
+  t_install "$root" --harnesses codex
+  t_assert_exit 0
+  t_assert_line "AGENTS.override.md exists and takes precedence"
+  t_assert_content "$root/home/.codex/AGENTS.override.md" "my override"
+
+  t_cleanup "$root"
+}
+
 case_install_antigravity_instructions() {
   # Antigravity uses GEMINI.md plus config/skills/. Do not install into the
   # retired Gemini CLI skills root ~/.gemini/skills.
@@ -239,11 +260,13 @@ case_install_all_includes_undetected_harnesses() {
   t_fixture
   root="$T_ROOT"
   home="$root/home"
-  rm -rf "$home/.claude" "$home/.copilot" "$home/.gemini"
+  rm -rf "$home/.claude" "$home/.codex" "$home/.copilot" "$home/.gemini"
 
   t_install "$root" --harnesses all
   t_assert_exit 0
   t_assert_symlink "$home/.claude/skills/gc-ai-tools" "$home/.ai-tools"
+  t_assert_symlink "$home/.codex/skills/gc-ai-tools" "$home/.ai-tools"
+  t_assert_symlink "$home/.codex/AGENTS.md" "$home/.ai-tools"
   t_assert_symlink "$home/.copilot/skills/gc-ai-tools" "$home/.ai-tools"
   t_assert_symlink "$home/.gemini/config/skills/gc-ai-tools" "$home/.ai-tools"
   t_assert_symlink "$home/.copilot/instructions/ai-tools.instructions.md" "$home/.ai-tools"
