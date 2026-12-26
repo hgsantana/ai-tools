@@ -25,7 +25,7 @@ Development checks live under `scripts/` beside `scripts/shell/`, outside the in
 2. **skill frontmatter** — Every `skills/*/SKILL.md` must exist and contain only supported frontmatter keys (`name`, `description`, `argument-hint`) (rule 6).
 3. **skill name match** — The `name:` field in frontmatter must match its parent directory name.
 4. **skill description** — Every description must be at most 500 characters, describe what the skill does and when to use it, reference its own `/<name>` command, and omit deprecated `Agent:` or `Impact:` metadata (rule 6).
-5. **skill layout** — Enforces root-level structure: no orphan markdown at `skills/` root, no `SKILL-CONTRACT.md` or `MAINTAINER.md`, each skill has a `SKILL.md` containing root `<skill name>`, `<session_workflow>`, and `<dispatch_templates>`, without `## Continue?` or `## Stake` headings (rules 5, 11). Ensures `AI-TOOLS-AGENTS.md` contains proper frontmatter (`applyTo: "**"`, `alwaysApply: true`) and references optional `$HOME/.ai-tools/USER-AGENTS.md`.
+5. **skill layout** — Enforces root-level structure: no orphan markdown at `skills/` root, no `SKILL-CONTRACT.md` or `MAINTAINER.md`, each skill has a `SKILL.md` containing root `<skill name>`, `<session_workflow>`, and `<dispatch_templates>`, without `## Continue?` or `## Stake` headings (rules 5, 11). Ensures `AI-TOOLS-AGENTS.md` contains proper frontmatter (`applyTo: "**"`, `alwaysApply: true`).
 6. **spawn protocol citation** — Skills do not duplicate the harness native subagent API list (rule 9).
 7. **rule anchors** — Skills and user instructions must cite README section anchors rather than rule numbers (rule 9).
 8. **size caps** — `AI-TOOLS-AGENTS.md` is capped at 10,000 characters (rule 3), and skill descriptions at 500 characters (rule 6).
@@ -68,7 +68,7 @@ Each test case constructs a mock environment featuring:
 - **Conflict protection**: Proves that existing files and symlinks outside the repository are never overwritten without `--overwrite` (rule 13).
 - **Safe removal**: Ensures uninstallation removes only artifacts created by ai-tools, leaving user files untouched (rule 14).
 - **Idempotency**: Repeated script runs skip already configured items and exit cleanly (rule 15).
-- **User instruction immutability**: Confirms installation, update, removal, and verification scripts never modify, delete, or overwrite `$HOME/.ai-tools/USER-AGENTS.md` (backing up and restoring it across `--purge`) (rule 17).
+- **Local config immutability**: Confirms installation, update, and removal, including `--purge`, never modify or delete `$HOME/.config/ai-tools/model-tiers.md` (rule 17).
 - **Destructive flag safety**: Refuses destructive actions without explicit flags, and confirms `--dry-run` performs no mutations (rule 20).
 - **Exit codes**: Consistently asserts exit codes (`0` clean, `1` precondition failure, `2` warnings/skips) (rule 20).
 

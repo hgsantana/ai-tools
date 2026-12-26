@@ -14,13 +14,13 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
   <session_workflow>
     <step id="1" name="resolve">
-      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. Precedence per field (model, effort): explicit request, then the matching row in the `<model_tiers>` block of `$HOME/.ai-tools/USER-AGENTS.md` (Windows: `%USERPROFILE%\.ai-tools\USER-AGENTS.md`, read from disk when present), then the table below; nothing given selects `mid-level`. If a `<model_tiers>` row is malformed, report it and fall back to the built-in row for that tier only. Keep built-in aliases authoritative and re-check effort compatibility after resolving model and effort.
+      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. Precedence per field (model, effort): explicit request, then the `claude` row for the tier in the local config `$HOME/.config/ai-tools/model-tiers.md` (Windows: `%USERPROFILE%\.config\ai-tools\model-tiers.md`; read from disk when present), then the table below as fallback; nothing given selects `mid-level`. If a local config row is malformed, report it and fall back to the built-in row for that tier only. Keep built-in aliases authoritative and re-check effort compatibility after resolving model and effort.
       | Tier | Model | Effort |
       |---|---|---|
       | `junior` | `haiku` | `medium` |
       | `mid-level` | `sonnet` | `medium` |
       | `senior` | `opus` | `high` |
-      Models: `haiku`, `sonnet`, `opus`, `fable`, or a full identifier; treat any catalog in `<model_tiers>` as additive hints and check an unknown identifier against `claude --help` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`.
+      Models: `haiku`, `sonnet`, `opus`, `fable`, or a full identifier; treat any catalog in the local config as additive hints and check an unknown identifier against `claude --help` before rejecting. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max`.
     </step>
 
     <step id="2" name="guardrail">

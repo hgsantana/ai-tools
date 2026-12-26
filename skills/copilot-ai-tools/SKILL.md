@@ -14,13 +14,13 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
   <session_workflow>
     <step id="1" name="resolve">
-      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. Precedence per field (model, effort): explicit request, then the matching row in the `<model_tiers>` block of `$HOME/.ai-tools/USER-AGENTS.md` (Windows: `%USERPROFILE%\.ai-tools\USER-AGENTS.md`, read from disk when present), then the table below; nothing given selects `mid-level`. If a `<model_tiers>` row is malformed, report it and fall back to the built-in row for that tier only. Re-check effort compatibility after resolving model and effort.
+      Resolve {MODEL}, {EFFORT}, and {TASK_PROMPT}; derive kebab-case {TOPIC}. Precedence per field (model, effort): explicit request, then the `copilot` row for the tier in the local config `$HOME/.config/ai-tools/model-tiers.md` (Windows: `%USERPROFILE%\.config\ai-tools\model-tiers.md`; read from disk when present), then the table below as fallback; nothing given selects `mid-level`. If a local config row is malformed, report it and fall back to the built-in row for that tier only. Re-check effort compatibility after resolving model and effort.
       | Tier | Model | Effort |
       |---|---|---|
       | `junior` | `gpt-6-luna` | `medium` |
       | `mid-level` | `gemini-helium` | `high` |
       | `senior` | `claude-opus-5.6` | `high` |
-      Models: `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra`, `gemini-helium`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `claude-haiku-5.5`, `claude-sonnet-5.6`, `claude-opus-5.6` (may require plan or enterprise enablement; Pro fallback: `claude-sonnet-5.6` or `gpt-6.2-sol`), `claude-fable-5.2`, `mai-code-2`, `mai-code-2-flash`, `kimi-k3.1-pro`, `auto`, or a full identifier; treat any catalog in `<model_tiers>` as additive hints without rejecting newer CLI-accepted identifiers. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max` (omit `--effort` if the CLI rejects configurable reasoning for that model, such as Gemini models).
+      Models: `gpt-6-luna`, `gpt-6.1-terra`, `gpt-6.2-sol`, `gpt-6.3-astra`, `gemini-helium`, `gemini-4-carbon`, `gemini-4-neon`, `gemini-4-hydrogen`, `claude-haiku-5.5`, `claude-sonnet-5.6`, `claude-opus-5.6` (may require plan or enterprise enablement; Pro fallback: `claude-sonnet-5.6` or `gpt-6.2-sol`), `claude-fable-5.2`, `mai-code-2`, `mai-code-2-flash`, `kimi-k3.1-pro`, `auto`, or a full identifier; treat any catalog in the local config as additive hints without rejecting newer CLI-accepted identifiers. Efforts: `low`, `medium` (`med`), `high` (`hi`), `xhigh`, `max` (omit `--effort` if the CLI rejects configurable reasoning for that model, such as Gemini models).
     </step>
 
     <step id="2" name="guardrail">

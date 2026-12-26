@@ -110,38 +110,6 @@ case_install_overwrite_conflicts() {
   t_cleanup "$root"
 }
 
-case_install_agents_md_absent() {
-  # Rule 17: $HOME/.ai-tools/USER-AGENTS.md is not an install artifact — absent stays absent.
-  local root
-  t_fixture
-  root="$T_ROOT"
-
-  t_install "$root" --harnesses claude-code
-  t_assert_exit 0
-  t_assert_absent "$root/home/.ai-tools/USER-AGENTS.md"
-
-  t_cleanup "$root"
-}
-
-case_install_agents_md_present() {
-  # Rule 17: $HOME/.ai-tools/USER-AGENTS.md is user-owned and never touched when present.
-  local root
-  t_fixture
-  root="$T_ROOT"
-  printf 'user overrides\n' > "$root/home/.ai-tools/USER-AGENTS.md"
-
-  t_install "$root" --harnesses claude-code
-  t_assert_exit 0
-  t_assert_content "$root/home/.ai-tools/USER-AGENTS.md" "user overrides"
-  if [ -L "$root/home/.ai-tools/USER-AGENTS.md" ]; then
-    warn "$T_CASE: USER-AGENTS.md became a symlink: $root/home/.ai-tools/USER-AGENTS.md"
-  else
-    ok "$T_CASE: USER-AGENTS.md is not a symlink: $root/home/.ai-tools/USER-AGENTS.md"
-  fi
-
-  t_cleanup "$root"
-}
-
 case_install_dry_run() {
   # Rule 20: --dry-run reports without changing anything.
   local root before
@@ -382,28 +350,6 @@ case_bootstrap_rejects_non_clone() {
   t_run "$root" "$AI_TOOLS/scripts/shell/install-bash.sh"
   t_assert_exit 1
   t_assert_line "exists but is not an ai-tools clone"
-
-  t_cleanup "$root"
-}
-
-case_install_parent_symlink_protects_agents_md() {
-  # Rule 17: a harness destination that aliases $HOME/.ai-tools/USER-AGENTS.md must not let --overwrite
-  # replace $HOME/.ai-tools/USER-AGENTS.md (resolved destination, including parent symlinks).
-  local root home
-  t_fixture
-  root="$T_ROOT"
-  home="$root/home"
-
-  printf 'user overrides\n' > "$home/.ai-tools/USER-AGENTS.md"
-  rm -rf "$home/.claude"
-  mkdir -p "$home/.claude"
-  ln -s "$home/.ai-tools/USER-AGENTS.md" "$home/.claude/CLAUDE.md" || fatal "$T_CASE: cannot alias CLAUDE.md to USER-AGENTS.md"
-
-  t_install "$root" --harnesses claude-code --overwrite
-  t_assert_exit 2
-  t_assert_line "refusing \$HOME/.ai-tools/USER-AGENTS.md alias:"
-  t_assert_content "$home/.ai-tools/USER-AGENTS.md" "user overrides"
-  t_assert_symlink "$home/.claude/skills/gc-ai-tools" "$home/.ai-tools"
 
   t_cleanup "$root"
 }

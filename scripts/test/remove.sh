@@ -3,7 +3,7 @@
 # remove only what ai-tools created, keep locally modified copies unless
 # --force, never touch a symlink pointing elsewhere, gate --instructions,
 # --force, and --purge, sweep stale links without crossing outside $AI_TOOLS,
-# and never touch $HOME/.ai-tools/USER-AGENTS.md.
+# and never touch the local config in $HOME/.config/ai-tools.
 #
 # Every case installs first (via t_run on install.sh) unless noted otherwise,
 # so removal has something real to act on.
@@ -213,34 +213,6 @@ case_remove_external_symlink_kept() {
   t_cleanup "$root"
 }
 
-case_remove_agents_md_untouched() {
-  local root ref
-  t_fixture
-  root="$T_ROOT"
-  ref=$(mktemp "${TMPDIR:-/tmp}/t-remove-agentsmd-ref.XXXXXX") || fatal "$T_CASE: mktemp failed"
-
-  t_run "$root" "$root/home/.ai-tools/scripts/shell/install.sh" --harnesses claude-code
-  printf 'my custom overlay\nline two\n' > "$root/home/.ai-tools/USER-AGENTS.md"
-  cp "$root/home/.ai-tools/USER-AGENTS.md" "$ref"
-
-  t_run "$root" "$root/home/.ai-tools/scripts/shell/remove.sh" --harnesses claude-code
-  if cmp -s "$ref" "$root/home/.ai-tools/USER-AGENTS.md"; then ok "$T_CASE: USER-AGENTS.md unchanged after remove.sh"
-  else warn "$T_CASE: USER-AGENTS.md changed after remove.sh"; fi
-
-  t_run "$root" "$root/home/.ai-tools/scripts/shell/install.sh" --harnesses claude-code
-  t_run "$root" "$root/home/.ai-tools/scripts/shell/remove.sh" --harnesses claude-code --instructions --force
-  if cmp -s "$ref" "$root/home/.ai-tools/USER-AGENTS.md"; then ok "$T_CASE: USER-AGENTS.md unchanged after remove.sh --instructions --force"
-  else warn "$T_CASE: USER-AGENTS.md changed after remove.sh --instructions --force"; fi
-
-  t_run "$root" "$root/home/.ai-tools/scripts/shell/install.sh" --harnesses claude-code
-  t_run "$root" "$root/home/.ai-tools/scripts/shell/remove.sh" --harnesses claude-code --force --purge --yes
-  if cmp -s "$ref" "$root/home/.ai-tools/USER-AGENTS.md"; then ok "$T_CASE: USER-AGENTS.md unchanged after remove.sh --force --purge --yes"
-  else warn "$T_CASE: USER-AGENTS.md changed after remove.sh --force --purge --yes"; fi
-
-  rm -f "$ref"
-  t_cleanup "$root"
-}
-
 case_remove_instructions_gate() {
   local root
   t_fixture
@@ -343,7 +315,6 @@ case_remove_purge_refuses_without_confirmation() {
   root="$T_ROOT"
 
   t_run "$root" "$root/home/.ai-tools/scripts/shell/install.sh" --harnesses claude-code
-  printf 'keep me\n' > "$root/home/.ai-tools/USER-AGENTS.md"
 
   t_run_stdin "$root" "no" "$root/home/.ai-tools/scripts/shell/remove.sh" --harnesses claude-code --purge
   t_assert_exit 0
@@ -354,10 +325,7 @@ case_remove_purge_refuses_without_confirmation() {
   t_run "$root" "$root/home/.ai-tools/scripts/shell/remove.sh" --harnesses claude-code --purge --yes
   t_assert_exit 0
   t_assert_line "ok: deleted: $root/home/.ai-tools"
-  if [ ! -d "$root/home/.ai-tools/.git" ]; then ok "$T_CASE: clone deleted by --purge --yes"
-  else warn "$T_CASE: clone survived --purge --yes"; fi
-  t_assert_regular_file "$root/home/.ai-tools/USER-AGENTS.md"
-  t_assert_content "$root/home/.ai-tools/USER-AGENTS.md" "keep me"
+  t_assert_absent "$root/home/.ai-tools"
 
   t_cleanup "$root"
 
@@ -500,26 +468,6 @@ case_remove_prunes_orphan_with_force() {
   t_cleanup "$root"
 }
 
-case_remove_parent_symlink_protects_agents_md() {
-  local root home
-  t_fixture
-  root="$T_ROOT"
-  home="$root/home"
-
-  printf 'user overrides\n' > "$home/.ai-tools/USER-AGENTS.md"
-  rm -rf "$home/.claude"
-  mkdir -p "$home/.claude/skills" || fatal "$T_CASE: cannot create skills root"
-  ln -s "$home/.ai-tools/USER-AGENTS.md" "$home/.claude/CLAUDE.md" || fatal "$T_CASE: cannot alias CLAUDE.md to USER-AGENTS.md"
-
-  t_run "$root" "$home/.ai-tools/scripts/shell/remove.sh" \
-    --harnesses claude-code --instructions --force
-  t_assert_exit 2
-  t_assert_line "refusing \$HOME/.ai-tools/USER-AGENTS.md alias:"
-  t_assert_content "$home/.ai-tools/USER-AGENTS.md" "user overrides"
-
-  t_cleanup "$root"
-}
-
 case_remove_home_with_spaces_sweeps_stale_link() {
   local root home stale
   t_fixture
@@ -592,48 +540,28 @@ case_remove_purge_rejects_foreign_ai_tools() {
   t_cleanup "$root"
 }
 
-case_remove_preserves_user_agents_model_tiers() {
-  local root home agents_md ref
+case_remove_preserves_local_config() {
+  # Rule 17: the local config lives outside the clone; no process touches it.
+  local root home config ref
   t_fixture
   root="$T_ROOT"
   home="$root/home"
-  agents_md="$home/.ai-tools/USER-AGENTS.md"
-  ref="$root/user-agents.ref"
+  config="$home/.config/ai-tools/model-tiers.md"
+  ref="$root/model-tiers.ref"
 
-  cat > "$agents_md" <<'EOF'
-# User-owned agent instructions
-
-<user_custom_instructions>
-  <planning>
-    <rule id="custom">Keep this verbatim.</rule>
-  </planning>
-</user_custom_instructions>
-
-<model_tiers updated="2026-12-25">
-  Overrides apply per field.
-
-  | Harness | Tier | Model | Effort |
-  |---|---|---|---|
-  | `agy` | `junior` | `gemini-helium` | `low` |
-</model_tiers>
-EOF
-  cp "$agents_md" "$ref" || fatal "$T_CASE: cannot snapshot USER-AGENTS.md"
+  mkdir -p "$(dirname "$config")" || fatal "$T_CASE: cannot create config directory"
+  printf '# ai-tools model tiers\n\n| `agy` | `junior` | `gemini-helium` | `low` |\n' > "$config"
+  cp "$config" "$ref" || fatal "$T_CASE: cannot snapshot local config"
 
   t_run "$root" "$home/.ai-tools/scripts/shell/install.sh" --harnesses claude-code
   t_assert_exit 0
-  if cmp -s "$ref" "$agents_md"; then ok "$T_CASE: USER-AGENTS.md byte-identical after install.sh"
-  else warn "$T_CASE: USER-AGENTS.md changed after install.sh"; fi
-
-  t_run "$root" "$home/.ai-tools/scripts/shell/update.sh" --harnesses claude-code
+  t_run "$root" "$home/.ai-tools/scripts/shell/update.sh" --harnesses claude-code --overwrite --discard-local
   t_assert_exit 0
-  if cmp -s "$ref" "$agents_md"; then ok "$T_CASE: USER-AGENTS.md byte-identical after update.sh"
-  else warn "$T_CASE: USER-AGENTS.md changed after update.sh"; fi
-
-  t_run "$root" "$home/.ai-tools/scripts/shell/remove.sh" --harnesses claude-code --force --purge --yes
+  t_run "$root" "$home/.ai-tools/scripts/shell/remove.sh" --harnesses claude-code --instructions --force --purge --yes
   t_assert_exit 0
-  if cmp -s "$ref" "$agents_md"; then ok "$T_CASE: USER-AGENTS.md byte-identical after remove.sh --force --purge --yes"
-  else warn "$T_CASE: USER-AGENTS.md changed after remove.sh --force --purge --yes"; fi
+  t_assert_absent "$home/.ai-tools"
+  if cmp -s "$ref" "$config"; then ok "$T_CASE: local config byte-identical after install, update, and purge"
+  else warn "$T_CASE: local config changed"; fi
 
   t_cleanup "$root"
 }
-

@@ -63,18 +63,18 @@ This guide provides diagnostic solutions for common installation, update, and ru
 
 ### Codex ignores installed instructions
 - **Cause**: Codex reads `$HOME/.codex/AGENTS.override.md` instead of `AGENTS.md` when it exists; scripts report it and never touch it.
-- **Solution**: Move its content to `$HOME/.ai-tools/USER-AGENTS.md`, then remove or rename the override yourself.
+- **Solution**: Codex loads one global file, so either remove or rename the override, or copy the content of `AI-TOOLS-AGENTS.md` into it.
 
 ### Antigravity rule length limits
 - **Cause**: Google Antigravity rejects or truncates instruction files exceeding 12,000 characters.
-- **Solution**: `AI-TOOLS-AGENTS.md` is strictly limited to 10,000 characters (rule 3). If you maintain personal instructions in `$HOME/.ai-tools/USER-AGENTS.md`, keep them concise to avoid exceeding harness limits.
+- **Solution**: `AI-TOOLS-AGENTS.md` is strictly limited to 10,000 characters (rule 3).
 
 ### GitHub Copilot CLI installer shim (`/usr/bin/copilot`)
 - **Cause**: VS Code installs a shim at `/usr/bin/copilot` that exits `127` (`GitHub Copilot CLI was not found`) when invoked non-interactively or prompts to install interactively when the standalone Copilot CLI is missing.
 - **Solution**: Install the standalone GitHub Copilot CLI to invoke `/copilot-ai-tools` via CLI, or rely on the Harness API fallback (level 2). `/models-ai-tools` and `/copilot-ai-tools` detect the shim non-interactively and avoid triggering the installer.
 
 ### Stale local model tier overrides
-- **Cause**: A model saved in `<model_tiers>` inside `$HOME/.ai-tools/USER-AGENTS.md` was retired, renamed, or lacks the chosen effort level.
+- **Cause**: A model saved in `$HOME/.config/ai-tools/model-tiers.md` was retired, renamed, or lacks the chosen effort level.
 - **Solution**: Re-run `/models-ai-tools` (or `/models-ai-tools <harness>`) to re-discover available models and update the table, or run `/models-ai-tools reset` (optionally with harness names) to revert to built-in defaults.
 
 ---
@@ -93,7 +93,7 @@ This guide provides diagnostic solutions for common installation, update, and ru
 
 ### Edited a copied artifact locally
 - **Cause**: Direct edits to an installed file in `~/.claude/skills/`, `~/.copilot/`, or `~/.gemini/`.
-- **Solution**: Installed artifacts are managed deployment targets. Save any personal customizations in `$HOME/.ai-tools/USER-AGENTS.md` (which is never modified or removed by scripts, per rule 17). Re-run `install.sh` or `update.sh` with `--overwrite` to restore the clean state.
+- **Solution**: Installed artifacts are managed deployment targets. Keep personal instructions in the harness's own files instead (rule 17). Re-run `install.sh` or `update.sh` with `--overwrite` to restore the clean state.
 
 ---
 

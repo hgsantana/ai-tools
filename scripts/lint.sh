@@ -36,7 +36,7 @@ Checks:
                     SKILL.md with semantic XML tags (<skill>, <session_workflow>,
                     <dispatch_templates>), no SKILL.md contains Continue? or Stake,
                     AI-TOOLS-AGENTS.md has no retired <agents>, <dispatch_protocol>,
-                    or <worker, YAML applyTo/alwaysApply, optional $HOME/.ai-tools/USER-AGENTS.md,
+                    or <worker, YAML applyTo/alwaysApply,
                     and no references to deleted files (rules 5, 11)
   instructions cap  AI-TOOLS-AGENTS.md is at most 10000 characters (rule 3)
   instructions      AI-TOOLS-AGENTS.md has no ## sub-heading (rule 3)
@@ -226,13 +226,6 @@ check_skill_layout() {
     ok "AI-TOOLS-AGENTS.md has Copilot applyTo and Cursor alwaysApply frontmatter: $f"
   else
     warn "AI-TOOLS-AGENTS.md missing YAML applyTo: \"**\" and alwaysApply: true frontmatter: $f"
-  fi
-
-  # shellcheck disable=SC2016 # literal '$HOME' text in instructions
-  if grep -q '\$HOME/\.ai-tools/USER-AGENTS\.md' "$f"; then
-    ok "AI-TOOLS-AGENTS.md loads optional \$HOME/.ai-tools/USER-AGENTS.md: $f"
-  else
-    warn "AI-TOOLS-AGENTS.md never mentions \$HOME/.ai-tools/USER-AGENTS.md: $f"
   fi
 
   for name in $gated $maintainer; do
@@ -473,7 +466,7 @@ check_no_binaries() {
 # The vocabulary of structural tags (README, "Semantic XML grammar"). A tag
 # outside it, outside <input>, is a finding: register a new tag in the README
 # table and here in the same commit.
-XML_VOCAB="user_instructions system_overview unit_tests language_rules chat disk subagents user_interaction fallback security_guardrails engineering_rigor conventional_commits implementers skill overview session_workflow step dispatch_templates template job input instructions constraints constraint status_protocol states state return_protocol signal boundaries rule default model_tiers"
+XML_VOCAB="user_instructions system_overview unit_tests language_rules chat disk subagents user_interaction fallback security_guardrails engineering_rigor conventional_commits implementers skill overview session_workflow step dispatch_templates template job input instructions constraints constraint status_protocol states state return_protocol signal boundaries rule default"
 
 xml_files() {
   local f
@@ -498,7 +491,7 @@ xml_file_for() {
   # usage: xml_file_for <qualifier> -> the file a qualified reference names,
   # or nothing when the word before the backtick is not a qualifier.
   case "$1" in
-    AI-TOOLS-AGENTS|USER-AGENTS) echo "$AI_TOOLS/AI-TOOLS-AGENTS.md" ;;
+    AI-TOOLS-AGENTS) echo "$AI_TOOLS/AI-TOOLS-AGENTS.md" ;;
   esac
 }
 

@@ -15,8 +15,7 @@ usage: install.sh [--harnesses <list>] [--overwrite] [--no-instructions]
                        omitted selects detected harnesses; "all" selects every
                        supported harness, whether detected or not
   --overwrite          replace conflicting or locally modified installed artifacts
-                       and prune orphan artifacts in the selected harnesses;
-                       never touches $HOME/.ai-tools/USER-AGENTS.md
+                       and prune orphan artifacts in the selected harnesses
   --no-instructions    skip linking AI-TOOLS-AGENTS.md as global instructions
   --dry-run            report what would be done without changing anything
 

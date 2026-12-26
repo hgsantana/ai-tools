@@ -4,7 +4,7 @@ alwaysApply: true
 ---
 # User-wide agent instructions
 
-A repository `AGENTS.md` or `README.md` overrides these rules there. Before your first answer or action in every session, read `$HOME/.ai-tools/USER-AGENTS.md` with a tool, unless its content is already in context: it holds the user's own rules, is not loaded automatically, and binds like this file. Skip it only when it does not exist.
+A repository `AGENTS.md` or `README.md` overrides these rules there.
 
 <user_instructions>
   <language_rules>
@@ -44,7 +44,7 @@ A repository `AGENTS.md` or `README.md` overrides these rules there. Before your
   <implementers>
     If not using ai-tools skills, ignore these rules.
     <rule id="implementer-types">Standard implementer types resolved dynamically by the executing harness at runtime:
-      - `harness-default`: Default subagent worker of current harness (Antigravity = `Flash`; Claude = `Sonnet`; Codex = its default subagent model; Copilot = `Gemini Helium (Copilot)`; unaffected by `<model_tiers>`) - the default.
+      - `harness-default`: Default subagent worker of current harness (Antigravity = `Flash`; Claude = `Sonnet`; Codex = its default subagent model; Copilot = `Gemini Helium (Copilot)`; unaffected by local model tiers) - the default.
       - `session-subagent`: Subagent spawned with clean, zeroed context inheriting current session model and effort.
       - `session`: The interactive session itself implements directly without spawning a subagent. Valid only in skills whose session implements, not those whose session only orchestrates.
       - `junior`: Junior tier of the specified harness (`agy-ai-tools`, `claude-ai-tools`, `codex-ai-tools`, `copilot-ai-tools`).

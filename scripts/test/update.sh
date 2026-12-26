@@ -3,7 +3,7 @@
 # guard refuses to discard local work until --discard-local is passed, stale
 # copies are refreshed while locally modified copies are kept, newly shipped
 # content is copied, and the clone's reset never reaches harness
-# configuration or $HOME/.ai-tools/USER-AGENTS.md.
+# configuration.
 
 # --- Reset guard (rule 20) -----------------------------------------------------
 
@@ -125,19 +125,16 @@ case_update_discard_local() {
 }
 
 case_update_reset_confined() {
-  local root home agents_md foreign_path claude_md before_agents before_claude before_foreign
+  local root home foreign_path claude_md before_claude before_foreign
 
   t_fixture --foreign-skill
   root="$T_ROOT"
   home="$root/home"
-  agents_md="$home/.ai-tools/USER-AGENTS.md"
   foreign_path="$T_FOREIGN_SKILL_PATH/SKILL.md"
   claude_md="$home/.claude/CLAUDE.md"
 
-  printf 'user content, never touched\n' > "$agents_md"
   printf 'harness config, never touched\n' > "$claude_md"
 
-  before_agents=$(cat "$agents_md")
   before_claude=$(cat "$claude_md")
   before_foreign=$(cat "$foreign_path")
 
@@ -153,12 +150,6 @@ case_update_reset_confined() {
   # overwritten. The reset itself (rule 20) still succeeded (exit 0 would
   # require the pre-existing foreign content to be gone, which it must not be).
   t_assert_exit 2
-
-  if [ "$(cat "$agents_md")" = "$before_agents" ]; then
-    ok "$T_CASE: \$HOME/.ai-tools/USER-AGENTS.md untouched"
-  else
-    warn "$T_CASE: \$HOME/.ai-tools/USER-AGENTS.md changed"
-  fi
 
   if [ "$(cat "$claude_md")" = "$before_claude" ]; then
     ok "$T_CASE: harness config untouched"

@@ -86,30 +86,6 @@ canonical_path() {
   printf '%s\n' "$path"
 }
 
-is_user_agents_alias() {
-  local dest="$1" resolved protected
-  [ -n "$dest" ] || return 1
-  case "$dest" in
-    "$AI_TOOLS/USER-AGENTS.md"|"$AI_TOOLS/USER-AGENTS.md/"|"$HOME/.ai-tools/USER-AGENTS.md"|"$HOME/.ai-tools/USER-AGENTS.md/") return 0 ;;
-  esac
-  resolved=$(canonical_path "$dest")
-  protected=$(canonical_path "$HOME/.ai-tools/USER-AGENTS.md")
-  [ "$resolved" = "$protected" ]
-}
-
-is_home_agents_alias() {
-  is_user_agents_alias "$@"
-}
-
-refuse_protected_dest() {
-  local dest="$1"
-  if is_user_agents_alias "$dest"; then
-    warn "refusing \$HOME/.ai-tools/USER-AGENTS.md alias: $dest"
-    return 0
-  fi
-  return 1
-}
-
 assert_supported_clone_path() {
   local expected="$HOME/.ai-tools"
   [ -n "$AI_TOOLS" ] || fatal "AI_TOOLS is empty"
@@ -295,7 +271,6 @@ copy_artifact() {
   # usage: copy_artifact <source> <destination> <install|migrate|overwrite|refresh>
   # The destination is one explicit harness artifact, never a harness root.
   local src="$1" dest="$2" action="$3" dry_message done_message
-  refuse_protected_dest "$dest" && return 1
   case "$action" in
     install)   dry_message="would copy"; done_message="copied" ;;
     migrate)   dry_message="would migrate legacy link to copy"; done_message="migrated legacy link to copy" ;;
@@ -329,7 +304,6 @@ safe_link() {
   # usage: safe_link <target-in-ai-tools> <destination-path>
   # returns 0 done/already/migrated, 1 occupied/skipped, 2 symlink refused by OS/fs
   local target="$1" dest="$2" cur want tmp_link
-  refuse_protected_dest "$dest" && return 1
   if [ "$DRY_RUN" = 1 ] && is_dry_gone "$dest"; then
     ok "would link: $dest -> $target"
     return 0
@@ -438,7 +412,6 @@ safe_unlink() {
   # usage: safe_unlink <destination-path>
   # Removes only symlinks resolving into ai-tools.
   local dest="$1" t
-  refuse_protected_dest "$dest" && return 1
   if [ ! -e "$dest" ] && [ ! -L "$dest" ]; then
     ok "absent: $dest"
     return 0
@@ -468,7 +441,6 @@ safe_uninstall_copy() {
   # Removes a copy while its contents still match the ai-tools source.
   # --force also removes that known destination when contents differ.
   local dest="$1" src="$2"
-  refuse_protected_dest "$dest" && return 1
   { [ -e "$dest" ] && [ ! -L "$dest" ]; } || return 1
   if same_content "$dest" "$src"; then
     if [ "$DRY_RUN" = 1 ]; then
@@ -684,7 +656,6 @@ prune_orphan_skills() {
       [ -e "$p" ] || [ -L "$p" ] || continue
       base=$(basename "$p")
       [ -d "$(source_root)/skills/$base" ] && continue
-      refuse_protected_dest "$p" && continue
       if [ "${OVERWRITE:-0}" = 1 ]; then
         if [ "$DRY_RUN" = 1 ]; then
           mark_dry_gone "$p"
@@ -771,7 +742,7 @@ sweep_stale_links() {
 }
 
 remove_instructions() {
-  # Remove legacy ai-tools links or exact physical copies. Never $HOME/.ai-tools/USER-AGENTS.md.
+  # Remove legacy ai-tools links or exact physical copies.
   local h dest src exp tmp_exp=""
   src="$AI_TOOLS/AI-TOOLS-AGENTS.md"
   exp=$(compiled_instructions "$src")
@@ -795,8 +766,8 @@ remove_instructions() {
 }
 
 purge_clone() {
-  # usage: purge_clone <yes 0|1> — deletes $AI_TOOLS itself. Never $HOME/.ai-tools/USER-AGENTS.md.
-  local yes="${1:-0}" answer save_user_agents=0 tmp_ua=""
+  # usage: purge_clone <yes 0|1> — deletes $AI_TOOLS itself.
+  local yes="${1:-0}" answer
   assert_supported_clone_path
   [ -d "$AI_TOOLS" ] || { ok "absent: $AI_TOOLS"; return 0; }
   { [ -d "$AI_TOOLS/.git" ] && [ -f "$AI_TOOLS/AI-TOOLS-AGENTS.md" ] && [ -d "$AI_TOOLS/skills" ]; } \
@@ -807,27 +778,9 @@ purge_clone() {
     read -r answer || answer=""
     [ "$answer" = yes ] || { skip "purge not confirmed: $AI_TOOLS kept"; return 1; }
   fi
-  if [ -f "$AI_TOOLS/USER-AGENTS.md" ]; then
-    save_user_agents=1
-    if ! tmp_ua=$(mktemp "${TMPDIR:-/tmp}/user-agents.XXXXXX") \
-      || ! cp -p "$AI_TOOLS/USER-AGENTS.md" "$tmp_ua"; then
-      [ -n "$tmp_ua" ] && rm -f "$tmp_ua"
-      warn "cannot back up: $AI_TOOLS/USER-AGENTS.md"
-      return 1
-    fi
-  fi
   if rm -rf "$AI_TOOLS"; then
-    if [ "$save_user_agents" = 1 ]; then
-      if mkdir -p "$AI_TOOLS" && mv "$tmp_ua" "$AI_TOOLS/USER-AGENTS.md"; then
-        :
-      else
-        warn "cannot restore: $AI_TOOLS/USER-AGENTS.md (backup kept at: $tmp_ua)"
-        return 1
-      fi
-    fi
     ok "deleted: $AI_TOOLS"
   else
-    [ -n "$tmp_ua" ] && rm -f "$tmp_ua"
     warn "cannot delete: $AI_TOOLS"
     return 1
   fi
