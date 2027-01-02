@@ -108,7 +108,7 @@ argument-hint: "[campaign goal to pursue across the repository]"
     </step>
 
     <step id="9" name="outcome">
-      Send a one-line outcome to the user: branch `campaign/{SLUG}`, productive cycles run, cycles blocked, the stop reason (nothing left to do, dispatch unavailable, or Planner returned without a signal), and, when nothing is left to do, how many out-of-bounds work points the final commit lists. On an abort, add that the campaign directory and any uncommitted changes were left in place.
+      Close with the summary of `<rule id="task-summary">`, covering: branch `campaign/{SLUG}`, productive cycles run, cycles blocked, the stop reason (nothing left to do, dispatch unavailable, or Planner returned without a signal), and, when nothing is left to do, how many out-of-bounds work points the final commit lists. On an abort, add that the campaign directory and any uncommitted changes were left in place.
     </step>
   </session_workflow>
 

@@ -46,6 +46,18 @@ In `/audit-ai-tools`, the session settles the specialization depth (`general` fo
 
 `/agy-ai-tools`, `/claude-ai-tools`, `/codex-ai-tools`, and `/copilot-ai-tools` each carry their harness's built-in default tier table. Resolution precedence per field (model, effort) is: explicit request, then the local config `$HOME/.config/ai-tools/model-tiers.md`, then the built-in tier table as fallback. Built-in aliases remain authoritative, saved catalogs act as additive hints, and `harness-default` is unaffected by the local config. They dispatch through the CLI when installed, else through the harness subagent API with the tier's model and effort, else with the closest model and effort that API offers, and report which level and substitution applied. The same tier tables serve implementers requested in other skills, including a tier of another harness, dispatched through its CLI.
 
+### Plan review
+
+Before a non-trivial plan is approved, two other harnesses review it: the first two of `claude`, `codex`, and `agy`, skipping the current one, whose CLI runs, at their `senior` tier and read-only. `/plan-ai-tools`, `/team-ai-tools`, and `/vibe-ai-tools` run this once per story, and the Planner or Architect consolidates the findings and records the rejected ones; outside the skills the session does it. With a single CLI available one review is enough, and with none a clean-context subagent of the current harness reviews. `/campaign-ai-tools` has no plan review, since it plans every cycle.
+
+Read-only is enforced by each CLI: a tool list for `claude`, deny rules for `agy`, and the sandbox for `codex`, where configured MCP servers stay available and only the brief forbids using them to change anything.
+
+The review sends the plan, and the code the reviewer opens, to the vendors of those CLIs. To keep a repository from being shared this way, forbid plan reviews in its `AGENTS.md`, which overrides the user-wide rules.
+
+### Closing summary
+
+A task run in the main session ends with a business summary, a technical summary, and the numbered list of everything still pending in the conversation, split between what depends on the user and what depends on the session. Dispatched agents never write it.
+
 ### Cloud and platform tools
 
 `/az-ai-tools`, `/gc-ai-tools`, `/gh-ai-tools`, and `/stripe-ai-tools` run read-only queries freely. Every mutation is presented separately with its target, reason, and cost or blast-radius impact, and requires explicit approval for that action.

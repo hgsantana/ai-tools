@@ -29,7 +29,7 @@ argument-hint: "[tier | [model] [effort]] <task description>"
 
     <step id="3" name="dispatch">
       From the workspace root (`git rev-parse --show-toplevel`, else `.`), use the first level available, saving output to `${TMPDIR:-/tmp}/ai-tools/{TOPIC}.md`:
-      1. CLI: execute directly assuming it exists (no pre-checks). If command is not found (exit 127), search PATH, `~/.local/bin/claude`, or `which claude` and retry with the resolved path; advance to level 2 only if missing: `claude -p "{TASK_PROMPT}" --model "{MODEL}" --effort "{EFFORT}" --dangerously-skip-permissions`.
+      1. CLI: execute directly assuming it exists (no pre-checks). If command is not found (exit 127), search PATH, `~/.local/bin/claude`, or `which claude` and retry with the resolved path; advance to level 2 only if missing: `claude -p "{TASK_PROMPT}" --model "{MODEL}" --effort "{EFFORT}" --dangerously-skip-permissions`. For a read-only task that needs no command, replace `--dangerously-skip-permissions` with `--strict-mcp-config --tools=Read,Grep,Glob`; keep the `=`, or the list swallows the prompt.
       2. Harness API: without the CLI, spawn a subagent via the harness native API, setting {MODEL} and {EFFORT}.
       3. Closest match: when that API cannot set them, pick the nearest model and effort it offers.
       Send bulk CLI inspection to `<template role="mechanical-discovery">`, substituting {COMMANDS} and {TOPIC}.

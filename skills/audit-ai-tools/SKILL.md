@@ -102,14 +102,14 @@ argument-hint: "[general | thorough | exhaustive, optional focus, report path, o
       Read the scope table row count from {MANIFEST_FILE}. When the scope count exceeds 25, announce {MODE}, scope count, and wave count in one chat line and prompt via `<user_interaction>` to proceed, adjust mode or scope filters, or abort:
       1. Proceed: update status in {CHARTER_FILE} to `auditing` and continue to `<step id="6">`.
       2. Adjust mode or scope: update {MODE} (when switching to a coarser mode) and/or scope inclusions/exclusions in {CHARTER_FILE}, set status to `mapping`, remove {PERIMETER_FILE} and {MANIFEST_FILE}, and return to `<step id="4">`.
-      3. Abort: set status to `aborted` in {CHARTER_FILE}, report the aborted audit in one line, and stop.
+      3. Abort: set status to `aborted` in {CHARTER_FILE}, close with the summary of `<rule id="task-summary">`, naming the aborted audit, and stop.
       When the scope count is 25 or fewer, update status in {CHARTER_FILE} to `auditing`.
     </step>
 
     <step id="6" name="dispatch-scope-waves">
-      Read {MANIFEST_FILE} for rows with status `pending`. When all rows are `done`, proceed to `<step id="7">`. Otherwise select up to 6 `pending` rows per `<rule id="wave-concurrency">`, announce the wave in one chat line, and for each selected row spawn one fresh agent of type {AUDITOR} resolved per `<rule id="auditor-selection">` with clean zeroed context using `<template role="scope-auditor">`, passing {SLUG}, {MODE}, {SCOPE_ID}, {SCOPE_PATHS}, {CHARTER_FILE}, {PERIMETER_FILE}, {MANIFEST_FILE}, and {CANDIDATE_FILE} = `{CANDIDATES_DIR}/{SCOPE_ID}.md`. When {AUDITOR} cannot be dispatched from this environment, immediately report it in one line without retrying and stop, leaving {WORK_DIR} intact. Each Scope Auditor ends on return:
+      Read {MANIFEST_FILE} for rows with status `pending`. When all rows are `done`, proceed to `<step id="7">`. Otherwise select up to 6 `pending` rows per `<rule id="wave-concurrency">`, announce the wave in one chat line, and for each selected row spawn one fresh agent of type {AUDITOR} resolved per `<rule id="auditor-selection">` with clean zeroed context using `<template role="scope-auditor">`, passing {SLUG}, {MODE}, {SCOPE_ID}, {SCOPE_PATHS}, {CHARTER_FILE}, {PERIMETER_FILE}, {MANIFEST_FILE}, and {CANDIDATE_FILE} = `{CANDIDATES_DIR}/{SCOPE_ID}.md`. When {AUDITOR} cannot be dispatched from this environment, do not retry: close with the summary of `<rule id="task-summary">`, naming it, and stop, leaving {WORK_DIR} intact. Each Scope Auditor ends on return:
       1. `<signal code="SCOPE_AUDITED">` with non-empty {CANDIDATE_FILE}: mark row {SCOPE_ID} `done` in {MANIFEST_FILE} once the wave completes.
-      2. Missing signal or missing/empty {CANDIDATE_FILE}: remove any partial {CANDIDATE_FILE} and retry that scope once with a fresh agent; if it fails again, report the failed {SCOPE_ID} and {WORK_DIR} in one line and stop.
+      2. Missing signal or missing/empty {CANDIDATE_FILE}: remove any partial {CANDIDATE_FILE} and retry that scope once with a fresh agent; if it fails again, close with the summary of `<rule id="task-summary">`, naming the failed {SCOPE_ID} and {WORK_DIR}, and stop.
       Repeat `<step id="6">` until every scope row in {MANIFEST_FILE} is `done`.
     </step>
 
@@ -120,7 +120,7 @@ argument-hint: "[general | thorough | exhaustive, optional focus, report path, o
     <step id="8" name="dispatch-verifier-waves">
       Read the verification batch table in {CLUSTERS_FILE}. When 0 batches exist or all batch rows are `done`, proceed to `<step id="9">`. Otherwise select up to 2 `pending` batches per `<rule id="wave-concurrency">`, announce the wave in one chat line, and for each batch spawn `<template role="verifier">` with clean zeroed context, inheriting session model and effort, passing {SLUG}, {BATCH_ID}, {CHARTER_FILE}, {PERIMETER_FILE}, {CLUSTERS_FILE}, {SANDBOX_DIR}, and {VERIFIED_FILE} = `{VERIFIED_DIR}/{BATCH_ID}.md`. For each batch on wave return:
       1. `<signal code="BATCH_VERIFIED">` with non-empty {VERIFIED_FILE}: mark row {BATCH_ID} `done` in {CLUSTERS_FILE}.
-      2. Missing signal or missing/empty {VERIFIED_FILE}: remove any partial {VERIFIED_FILE} and `{SANDBOX_DIR}/{BATCH_ID}` (running `chmod -R u+w` first when present) and retry that batch once with a fresh Verifier; on a second failure, report the failed {BATCH_ID} and {WORK_DIR} in one line and stop.
+      2. Missing signal or missing/empty {VERIFIED_FILE}: remove any partial {VERIFIED_FILE} and `{SANDBOX_DIR}/{BATCH_ID}` (running `chmod -R u+w` first when present) and retry that batch once with a fresh Verifier; on a second failure, close with the summary of `<rule id="task-summary">`, naming the failed {BATCH_ID} and {WORK_DIR}, and stop.
       Repeat `<step id="8">` until every batch row in {CLUSTERS_FILE} is `done`.
     </step>
 
@@ -130,8 +130,8 @@ argument-hint: "[general | thorough | exhaustive, optional focus, report path, o
 
     <step id="10" name="outcome">
       Branch on the Consolidator return without staging or committing {REPORT_PATH}:
-      1. `<signal code="AUDIT_COMPLETE">`: update status in {CHARTER_FILE} to `complete` and send a one-line outcome from the Consolidator summary line naming {MODE}, scopes audited, confirmed vs plausible vs refuted counts, and a link to {REPORT_PATH}.
-      2. `<signal code="INTEGRITY_VIOLATION">` or missing signal: set status in {CHARTER_FILE} to `aborted` and report the integrity or consolidation failure in one line with {WORK_DIR} and {REPORT_PATH} for inspection.
+      1. `<signal code="AUDIT_COMPLETE">`: update status in {CHARTER_FILE} to `complete` and close with the summary of `<rule id="task-summary">`, built from the Consolidator summary line and naming {MODE}, scopes audited, confirmed vs plausible vs refuted counts, and a link to {REPORT_PATH}.
+      2. `<signal code="INTEGRITY_VIOLATION">` or missing signal: set status in {CHARTER_FILE} to `aborted` and close with the summary of `<rule id="task-summary">`, naming the integrity or consolidation failure, with {WORK_DIR} and {REPORT_PATH} for inspection.
     </step>
   </session_workflow>
 
